@@ -176,6 +176,9 @@ button:active{
 
 }
 
+.selected {
+    outline: 3px solid #22c55e;
+}
 
 
 input{
@@ -273,8 +276,88 @@ input[type="range"]{
     z-index:20;
 
 }
+#backButton{
+
+    position:fixed;
+
+    left:20px;
+
+    top:20px;
+
+    width:120px;
+
+    z-index:20;
+
+    display:none;
+
+}
 
 
+#snidCountdown{
+
+    position:fixed;
+
+    inset:0;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:100px;
+
+    font-weight:bold;
+
+    color:white;
+
+    z-index:100;
+
+    pointer-events:none;
+
+}
+
+
+#snidTimer{
+
+    position:fixed;
+
+    top:20px;
+
+    left:50%;
+
+    transform:translateX(-50%);
+
+    font-size:35px;
+
+    font-weight:bold;
+
+    z-index:100;
+
+}
+    
+#snidBorder{
+
+    position:fixed;
+
+    left:10px;
+
+    right:10px;
+
+    top:10px;
+
+    bottom:10px;
+
+
+    border:5px solid white;
+
+
+    z-index:90;
+
+
+    pointer-events:none;
+
+}
 
 /* KEYPAD */
 
@@ -506,6 +589,10 @@ Reset
 ?
 </button>
 
+<button id="backButton">
+GO BACK
+</button>
+
 
 
 <div id="menu">
@@ -550,17 +637,15 @@ Shape
 </label>
 
 
-<button onclick="changeShape('circle')">
+<button class="shapeButton" onclick="changeShape('circle',this)">
 Circle
 </button>
 
-
-<button onclick="changeShape('square')">
+<button class="shapeButton" onclick="changeShape('square',this)">
 Square
 </button>
 
-
-<button onclick="changeShape('triangle')">
+<button class="shapeButton" onclick="changeShape('triangle',this)">
 Triangle
 </button>
 
@@ -577,27 +662,23 @@ Material
 </label>
 
 
-<button onclick="setMaterial('rubber')">
+<button class="materialButton" onclick="setMaterial('rubber',this)">
 🟣 Rubber
 </button>
 
-
-<button onclick="setMaterial('ice')">
+<button class="materialButton" onclick="setMaterial('ice',this)">
 🔵 Ice
 </button>
 
-
-<button onclick="setMaterial('metal')">
+<button class="materialButton" onclick="setMaterial('metal',this)">
 ⚫ Metal
 </button>
 
-
-<button onclick="setMaterial('bouncy')">
+<button class="materialButton" onclick="setMaterial('bouncy',this)">
 🟢 Bouncy Ball
 </button>
 
-
-<button onclick="setMaterial('wood')">
+<button class="materialButton" onclick="setMaterial('wood',this)">
 🟤 Wood
 </button>
 
@@ -799,6 +880,24 @@ let currentMaterial="rubber";
 
 let frozen=false;
 
+let snidMode=false;
+
+let snidPlayer=null;
+
+let snidBall=null;
+
+let snidStartTime=0;
+
+let snidBestTime=0;
+
+let snidCountdownElement=null;
+
+let snidTimerElement=null;
+
+let snidUpdateEvent=null;
+
+let snidBorderElement=null;
+
 
 
 
@@ -984,9 +1083,16 @@ window.innerHeight,
 // MATERIAL SELECT
 
 
-function setMaterial(type){
+function setMaterial(type,button){
 
 currentMaterial=type;
+
+
+document.querySelectorAll(".materialButton")
+.forEach(b=>b.classList.remove("selected"));
+
+
+button.classList.add("selected");
 
 }
 
@@ -1072,10 +1178,11 @@ options
 
 obj.plugin={
 
-material:currentMaterial
+material:currentMaterial,
+
+size:size
 
 };
-
 
 
 return obj;
@@ -1160,11 +1267,16 @@ obj
 // CHANGE SHAPE
 
 
-function changeShape(shape){
+function changeShape(shape,button){
 
 
 currentShape=shape;
+    
+document.querySelectorAll(".shapeButton")
+.forEach(b=>b.classList.remove("selected"));
 
+
+button.classList.add("selected");
 
 
 objects.forEach(old=>{
@@ -1230,7 +1342,32 @@ replacement
 
 
 // GRAVITY
+document
+.getElementById("sizeSlider")
+.oninput=function(){
 
+let newSize =
+Number(this.value);
+
+
+objects.forEach(o=>{
+
+let scale =
+newSize / o.plugin.size;
+
+
+Matter.Body.scale(
+o,
+scale,
+scale
+);
+
+
+o.plugin.size=newSize;
+
+});
+
+};
 
 document
 .getElementById(
@@ -1518,9 +1655,19 @@ if(entered.length===4){
 
 if(entered==="9874"){
 
-
 activateChaos();
 
+}
+
+else if(entered==="1236"){
+
+spawnMassiveAmount();
+
+}
+
+else if(entered==="3698"){
+
+activateSnid();
 
 }
 
@@ -1751,7 +1898,7 @@ let a=pair.bodyA;
 let b=pair.bodyB;
 
 
-
+    
 let impact =
 Math.abs(
 a.velocity.x-b.velocity.x
@@ -1793,11 +1940,522 @@ document.getElementById("canvasWrapper").style.transform="";
 
 
 
+function spawnMassiveAmount(){
+
+let amount=10000;
+
+
+let created=0;
+
+
+let interval=setInterval(()=>{
+
+
+for(let i=0;i<100;i++){
+
+
+if(created>=amount){
+
+clearInterval(interval);
+return;
+
+}
+
+
+let obj=createObject(
+
+Math.random()*window.innerWidth,
+
+Math.random()*window.innerHeight,
+
+Number(
+document.getElementById("sizeSlider").value
+)
+
+);
+
+
+objects.push(obj);
+
+
+Composite.add(
+engine.world,
+obj
+);
+
+
+created++;
+
+
+}
+
+
+},20);
+
+
+}
+
+// ---------- SNID MODE ----------
+
+
+function activateSnid(){
+
+
+    closeKeypad();
+
+
+    clearObjects();
+
+
+    snidMode=true;
+
+
+
+    document.getElementById("menuButton").style.display="none";
+
+    document.getElementById("resetButton").style.display="none";
+
+    document.getElementById("secretButton").style.display="none";
+
+    document.getElementById("backButton").style.display="block";
+
+
+
+    alert("SNID MODE ACTIVATED");
+
+
+
+    let size=60;
+
+
+
+    snidPlayer =
+    Bodies.circle(
+
+        window.innerWidth/2,
+
+        window.innerHeight-150,
+
+        size,
+
+        {
+
+            friction:0,
+
+            frictionAir:0,
+
+            restitution:0,
+
+            isStatic:false,
+
+            render:{
+
+                fillStyle:"#ff0000"
+
+            }
+
+        }
+
+    );
+
+
+
+    snidBall =
+    Bodies.circle(
+
+        window.innerWidth/2,
+
+        200,
+
+        size,
+
+        {
+
+            isStatic:true,
+
+            restitution:.65,
+
+            friction:.3,
+
+            render:{
+
+                fillStyle:"#00ffff"
+
+            }
+
+        }
+
+    );
+
+
+
+    Composite.add(
+
+        engine.world,
+
+        [
+
+            snidPlayer,
+
+            snidBall
+
+        ]
+
+    );
+
+snidBorderElement =
+document.createElement("div");
+
+
+snidBorderElement.id="snidBorder";
+
+
+document.body.appendChild(
+    snidBorderElement
+);
+
+    startSnidCountdown();
+
+
+
+}
 
 
 
 
 
+function startSnidCountdown(){
+
+
+    let count=3;
+
+
+
+    snidCountdownElement =
+    document.createElement("div");
+
+
+    snidCountdownElement.id="snidCountdown";
+
+
+    document.body.appendChild(
+        snidCountdownElement
+    );
+
+
+
+    let interval=setInterval(()=>{
+
+
+        if(count>0){
+
+
+            snidCountdownElement.innerHTML=count;
+
+
+        }
+
+
+        else if(count===0){
+
+
+            snidCountdownElement.innerHTML="GO!";
+
+
+
+            setTimeout(()=>{
+
+
+    snidCountdownElement.remove();
+
+
+    startSnidGame();
+
+
+    Body.setStatic(
+        snidBall,
+        false
+    );
+
+
+},500);
+
+
+        }
+
+
+        else{
+
+
+            clearInterval(interval);
+
+
+        }
+
+
+
+        count--;
+
+
+
+    },1000);
+
+
+}
+
+
+
+
+
+
+function startSnidGame(){
+
+
+    snidStartTime=Date.now();
+
+
+
+    snidTimerElement =
+    document.createElement("div");
+
+
+    snidTimerElement.id="snidTimer";
+
+
+    document.body.appendChild(
+        snidTimerElement
+    );
+
+
+
+    snidUpdateEvent = Matter.Events.on(
+
+        engine,
+
+        "beforeUpdate",
+
+        ()=>{
+
+
+
+            if(!snidMode)
+            return;
+
+
+
+
+            // red ball follows mouse
+
+
+            Body.setPosition(
+    snidPlayer,
+    {
+        x:mouse.position.x,
+        y:mouse.position.y
+    }
+);
+
+Body.setVelocity(
+    snidPlayer,
+    {
+        x:0,
+        y:0
+    }
+);
+
+
+
+
+            // controlled bounce
+
+
+            let distance =
+
+            Matter.Vector.magnitude(
+
+                Matter.Vector.sub(
+
+                    snidBall.position,
+
+                    snidPlayer.position
+
+                )
+
+            );
+
+
+
+            if(
+                distance<120 &&
+                snidBall.velocity.y>0
+            ){
+
+
+                Body.setVelocity(
+
+                    snidBall,
+
+                    {
+
+                        x:
+                        snidBall.velocity.x,
+
+                        y:-12
+
+                    }
+
+                );
+
+
+            }
+
+
+
+
+
+            // update timer
+
+
+            snidTimerElement.innerHTML =
+
+            (
+                (Date.now()-snidStartTime)
+                /1000
+            )
+            .toFixed(2);
+
+
+
+            // fail if outside arena
+
+
+            let p=snidBall.position;
+
+
+if(
+
+    p.x<15 ||
+
+    p.x>window.innerWidth-15 ||
+
+    p.y<15 ||
+
+    p.y>window.innerHeight-15
+
+){
+
+    endSnid();
+
+}
+
+
+
+        }
+
+    );
+
+
+}
+
+function endSnid(){
+
+
+    if(!snidMode)
+    return;
+
+
+    snidMode=false;
+
+
+
+    let time =
+
+    (
+        (Date.now()-snidStartTime)
+        /1000
+    )
+    .toFixed(2);
+
+
+
+    if(
+        Number(time)>snidBestTime
+    ){
+
+        snidBestTime=Number(time);
+
+    }
+
+
+
+    if(snidUpdateEvent){
+
+        Matter.Events.off(
+            engine,
+            "beforeUpdate",
+            snidUpdateEvent
+        );
+
+    }
+
+
+
+
+    Composite.remove(
+
+        engine.world,
+
+        [
+            snidPlayer,
+            snidBall
+        ]
+
+    );
+
+
+
+    if(snidTimerElement)
+    snidTimerElement.remove();
+
+
+
+    if(snidBorderElement)
+    snidBorderElement.remove();
+
+
+
+    alert(
+
+        "SNID FAILED\n\n"+
+        "Time: "
+        +time+
+        " seconds\n\n"+
+        "Best: "
+        +snidBestTime.toFixed(2)
+        +" seconds"
+
+    );
+
+
+
+    document.getElementById("backButton").style.display="none";
+
+
+    document.getElementById("menuButton").style.display="block";
+
+    document.getElementById("resetButton").style.display="block";
+
+    document.getElementById("secretButton").style.display="block";
+
+
+}
+
+document.getElementById("backButton").onclick=function(){
+
+    endSnid();
+
+};
+    
 // ---------- STARTUP ----------
 
 
