@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Physics Playground</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    user-select: none;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #0b0d12;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: white;
+}
+
+#physicsCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* ---------- LEFT MENU ---------- */
+
+#menu {
+    position: fixed;
+    left: -320px;
+    top: 0;
+    width: 320px;
+    height: 100%;
+    background: rgba(20,25,35,0.92);
+    backdrop-filter: blur(15px);
+    border-right: 1px solid rgba(255,255,255,0.1);
+    padding: 25px;
+    transition: 0.45s cubic-bezier(.16,1,.3,1);
+    z-index: 10;
+    overflow-y: auto;
+}
+
+#menu.open {
+    left: 0;
+}
+
+h1 {
+    margin-top: 0;
+    font-size: 28px;
+}
+
+.section {
+    margin-top: 25px;
+}
+
+label {
+    display:block;
+    margin-bottom:8px;
+    opacity:.8;
+}
+
+
+button {
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    border:none;
+    border-radius:12px;
+    background:#202838;
+    color:white;
+    font-size:15px;
+    cursor:pointer;
+    transition:.15s;
+}
+
+button:hover {
+    background:#2d3950;
+    transform:translateY(-2px);
+}
+
+button:active {
+    transform:scale(.94);
+}
+
+
+input[type="number"] {
+    width:100%;
+    padding:12px;
+    border-radius:12px;
+    border:none;
+    background:#151b27;
+    color:white;
+    font-size:16px;
+}
+
+
+input[type="range"] {
+    width:100%;
+}
+
+
+/* ---------- FLOATING BUTTONS ---------- */
+
+#menuButton {
+    position:fixed;
+    top:20px;
+    left:20px;
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    z-index:20;
+}
+
+
+#resetButton {
+    position:fixed;
+    bottom:20px;
+    left:20px;
+    width:120px;
+    z-index:20;
+}
+
+
+/* ---------- SECRET BUTTON ---------- */
+
+#secretButton {
+    position:fixed;
+    right:20px;
+    top:20px;
+    width:35px;
+    height:35px;
+    border-radius:50%;
+    padding:0;
+    background:#151923;
+}
+
+
+/* ---------- KEYPAD ---------- */
+
+#keypad {
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.7);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:30;
+}
+
+#keypadBox {
+    background:#151b27;
+    padding:30px;
+    border-radius:25px;
+    width:300px;
+    text-align:center;
+}
+
+
+.key {
+    width:70px;
+    display:inline-block;
+    margin:5px;
+}
+
+
+#alarmOverlay {
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background:red;
+    opacity:0;
+    z-index:25;
+    transition:.2s;
+}
+
+.alarm {
+    animation:alarmFlash .25s infinite alternate;
+}
+
+
+@keyframes alarmFlash {
+    from {
+        opacity:.2;
+    }
+    to {
+        opacity:.6;
+    }
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<canvas id="physicsCanvas"></canvas>
+
+
+<div id="alarmOverlay"></div>
+
+
+<button id="menuButton">☰</button>
+
+
+<button id="resetButton">Reset</button>
+
+
+<button id="secretButton">?</button>
+
+
+
+<div id="menu">
+
+<h1>Physics Lab</h1>
+
+
+<div class="section">
+
+<label>Spawn objects</label>
+
+<input id="spawnAmount" type="number" value="10" min="1">
+
+<button onclick="spawnObjects()">Spawn</button>
+
+</div>
+
+
+
+<div class="section">
+
+<label>Shape</label>
+
+<button onclick="changeShape('circle')">
+Circle
+</button>
+
+<button onclick="changeShape('square')">
+Square
+</button>
+
+<button onclick="changeShape('triangle')">
+Triangle
+</button>
+
+</div>
+
+
+
+<div class="section">
+
+<label>Gravity</label>
+
+<input 
+id="gravitySlider"
+type="range"
+min="0"
+max="2"
+step="0.05"
+value="1"
+>
+
+</div>
+
+
+
+<div class="section">
+
+<label>Object size</label>
+
+<input 
+id="sizeSlider"
+type="range"
+min="10"
+max="60"
+value="25"
+>
+
+</div>
+
+
+
+<div class="section">
+
+<button onclick="toggleFreeze()">
+Freeze / Unfreeze
+</button>
+
+<button onclick="clearObjects()">
+Clear Objects
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
+<div id="keypad">
+
+<div id="keypadBox">
+
+<h2>ENTER CODE</h2>
+
+<div id="codeDisplay">----</div>
+
+<br>
+
+
+<button class="key" onclick="pressKey(1)">1</button>
+<button class="key" onclick="pressKey(2)">2</button>
+<button class="key" onclick="pressKey(3)">3</button>
+
+<button class="key" onclick="pressKey(4)">4</button>
+<button class="key" onclick="pressKey(5)">5</button>
+<button class="key" onclick="pressKey(6)">6</button>
+
+<button class="key" onclick="pressKey(7)">7</button>
+<button class="key" onclick="pressKey(8)">8</button>
+<button class="key" onclick="pressKey(9)">9</button>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+const {
+Engine,
+Render,
+Runner,
+Bodies,
+Composite,
+Body
+} = Matter;
+
+
+const canvas=document.getElementById("physicsCanvas");
+
+
+const engine=Engine.create();
+
+
+engine.gravity.y=1;
+
+
+
+const render=Render.create({
+
+canvas:canvas,
+
+engine:engine,
+
+options:{
+width:window.innerWidth,
+height:window.innerHeight,
+wireframes:false,
+background:"#0b0d12"
+}
+
+});
+
+
+Render.run(render);
+
+
+const runner=Runner.create();
+
+Runner.run(runner,engine);
+
+
+
+let objects=[];
+
+let currentShape="circle";
+
+let frozen=false;
+
+
+
+function resize(){
+
+render.canvas.width=window.innerWidth;
+render.canvas.height=window.innerHeight;
+
+Render.lookAt(render,{
+min:{x:0,y:0},
+max:{x:window.innerWidth,y:window.innerHeight}
+});
+
+}
+
+
+window.addEventListener("resize",resize);
+
+resize();
+
+
+
+function createWalls(){
+
+let w=window.innerWidth;
+let h=window.innerHeight;
+
+
+Composite.add(engine.world,[
+
+Bodies.rectangle(w/2,-25,w,50,{isStatic:true}),
+
+Bodies.rectangle(w/2,h+25,w,50,{isStatic:true}),
+
+Bodies.rectangle(-25,h/2,50,h,{isStatic:true}),
+
+Bodies.rectangle(w+25,h/2,50,h,{isStatic:true})
+
+]);
+
+}
+
+
+createWalls();
+// ---------- MENU ----------
+
+const menu = document.getElementById("menu");
+
+document.getElementById("menuButton").onclick = () => {
+    menu.classList.toggle("open");
+};
+
+
+// ---------- SPAWNING ----------
+
+function spawnObjects(){
+
+    let amount = Number(
+        document.getElementById("spawnAmount").value
+    );
+
+    let size =
+        Number(
+            document.getElementById("sizeSlider").value
+        );
+
+
+    for(let i=0;i<amount;i++){
+
+        let x =
+            Math.random() *
+            (window.innerWidth-100)+50;
+
+        let y =
+            Math.random()*200+50;
+
+
+        let obj;
+
+
+        if(currentShape==="circle"){
+
+            obj = Bodies.circle(
+                x,
+                y,
+                size,
+                {
+                    restitution:0.8,
+                    friction:0.1,
+                    render:{
+                        fillStyle:
+                        randomColour()
+                    }
+                }
+            );
+
+        }
+
+
+        if(currentShape==="square"){
+
+            obj = Bodies.rectangle(
+                x,
+                y,
+                size*2,
+                size*2,
+                {
+                    restitution:0.8,
+                    friction:0.1,
+                    render:{
+                        fillStyle:
+                        randomColour()
+                    }
+                }
+            );
+
+        }
+
+
+        if(currentShape==="triangle"){
+
+            obj = Bodies.polygon(
+                x,
+                y,
+                3,
+                size*1.5,
+                {
+                    restitution:0.8,
+                    render:{
+                        fillStyle:
+                        randomColour()
+                    }
+                }
+            );
+
+        }
+
+
+        objects.push(obj);
+
+        Composite.add(
+            engine.world,
+            obj
+        );
+
+    }
+
+}
+
+
+
+function randomColour(){
+
+    let colours=[
+        "#6ee7ff",
+        "#a78bfa",
+        "#34d399",
+        "#f472b6",
+        "#facc15"
+    ];
+
+    return colours[
+        Math.floor(
+            Math.random()*colours.length
+        )
+    ];
+
+}
+
+
+
+// ---------- SHAPE CHANGING ----------
+
+
+function changeShape(shape){
+
+    currentShape=shape;
+
+
+    let size =
+        Number(
+            document.getElementById("sizeSlider").value
+        );
+
+
+    objects.forEach(old=>{
+
+
+        let pos=old.position;
+
+
+        Composite.remove(
+            engine.world,
+            old
+        );
+
+
+        let replacement;
+
+
+        if(shape==="circle"){
+
+            replacement =
+            Bodies.circle(
+                pos.x,
+                pos.y,
+                size,
+                {
+                    restitution:.8,
+                    render:{
+                        fillStyle:
+                        old.render.fillStyle
+                    }
+                }
+            );
+
+        }
+
+
+        if(shape==="square"){
+
+            replacement =
+            Bodies.rectangle(
+                pos.x,
+                pos.y,
+                size*2,
+                size*2,
+                {
+                    restitution:.8,
+                    render:{
+                        fillStyle:
+                        old.render.fillStyle
+                    }
+                }
+            );
+
+        }
+
+
+        if(shape==="triangle"){
+
+            replacement =
+            Bodies.polygon(
+                pos.x,
+                pos.y,
+                3,
+                size*1.5,
+                {
+                    restitution:.8,
+                    render:{
+                        fillStyle:
+                        old.render.fillStyle
+                    }
+                }
+            );
+
+        }
+
+
+        objects[
+            objects.indexOf(old)
+        ]=replacement;
+
+
+        Composite.add(
+            engine.world,
+            replacement
+        );
+
+
+    });
+
+}
+
+
+
+// ---------- GRAVITY ----------
+
+
+document
+.getElementById("gravitySlider")
+.oninput=function(){
+
+    engine.gravity.y =
+        Number(this.value);
+
+};
+
+
+
+
+// ---------- SIZE UPDATE ----------
+
+
+document
+.getElementById("sizeSlider")
+.oninput=function(){
+
+    let size=Number(this.value);
+
+
+    objects.forEach(o=>{
+
+        Body.scale(
+            o,
+            size/o.bounds.max.x,
+            size/o.bounds.max.y
+        );
+
+    });
+
+};
+
+
+
+
+// ---------- CLEAR ----------
+
+
+function clearObjects(){
+
+    objects.forEach(o=>{
+
+        Composite.remove(
+            engine.world,
+            o
+        );
+
+    });
+
+
+    objects=[];
+
+}
+
+
+
+
+// ---------- FREEZE ----------
+
+
+function toggleFreeze(){
+
+    frozen=!frozen;
+
+
+    objects.forEach(o=>{
+
+        Body.setStatic(
+            o,
+            frozen
+        );
+
+    });
+
+}
+
+
+
+
+// ---------- RESET ----------
+
+
+document
+.getElementById("resetButton")
+.onclick=function(){
+
+    clearObjects();
+
+    engine.gravity.y=1;
+
+    document
+    .getElementById("gravitySlider")
+    .value=1;
+
+};
+
+
+
+
+
+// ---------- SECRET KEYPAD ----------
+
+
+const keypad =
+document.getElementById("keypad");
+
+const display =
+document.getElementById("codeDisplay");
+
+
+let entered="";
+
+
+document
+.getElementById("secretButton")
+.onclick=function(){
+
+    keypad.style.display="flex";
+
+    entered="";
+
+    display.textContent="----";
+
+};
+
+
+
+
+function pressKey(number){
+
+    entered += number;
+
+
+    display.textContent =
+    entered.padEnd(4,"-");
+
+
+    if(entered.length===4){
+
+        if(entered==="9874"){
+
+            activateChaos();
+
+        }
+
+        else{
+
+            entered="";
+
+            display.textContent="----";
+
+        }
+
+    }
+
+}
+
+
+
+
+
+// ---------- CHAOS MODE ----------
+
+
+function activateChaos(){
+
+
+    keypad.style.display="none";
+
+
+    const overlay =
+    document.getElementById(
+        "alarmOverlay"
+    );
+
+
+    overlay.classList.add(
+        "alarm"
+    );
+
+
+
+    // make gravity insane
+
+    engine.gravity.y=4;
+
+
+
+    // accelerate everything
+
+    objects.forEach(o=>{
+
+
+        Body.setVelocity(
+            o,
+            {
+                x:
+                (Math.random()-0.5)*40,
+
+                y:
+                (Math.random()-0.5)*40
+            }
+        );
+
+
+    });
+
+
+
+    // artificial alarm sound
+
+    let audio =
+    new AudioContext();
+
+
+    let oscillator =
+    audio.createOscillator();
+
+
+    let gain =
+    audio.createGain();
+
+
+    oscillator.type="square";
+
+    oscillator.frequency.value=600;
+
+    gain.gain.value=.05;
+
+
+    oscillator.connect(gain);
+
+    gain.connect(
+        audio.destination
+    );
+
+
+    oscillator.start();
+
+
+
+    setTimeout(()=>{
+
+
+        oscillator.stop();
+
+
+        overlay.classList.remove(
+            "alarm"
+        );
+
+
+        engine.gravity.y =
+        Number(
+            document
+            .getElementById(
+                "gravitySlider"
+            ).value
+        );
+
+
+    },10000);
+
+
+}
+// ---------- EXTRA POLISH ----------
+
+
+// Keyboard shortcuts
+
+document.addEventListener(
+"keydown",
+function(e){
+
+    // Open menu
+    if(e.key==="m"){
+        menu.classList.toggle("open");
+    }
+
+
+    // Reset
+    if(e.key==="r"){
+        clearObjects();
+    }
+
+
+    // Spawn quick object
+    if(e.key===" "){
+        spawnObjects();
+    }
+
+});
+
+
+
+
+// Better object shadows
+
+Matter.Events.on(
+engine,
+"afterUpdate",
+function(){
+
+    objects.forEach(o=>{
+
+        if(o.render){
+
+            o.render.strokeStyle =
+            "rgba(255,255,255,0.15)";
+
+            o.render.lineWidth=1;
+
+        }
+
+    });
+
+});
+
+
+
+
+// Smooth gravity display
+
+let gravityValue =
+document.createElement("div");
+
+
+gravityValue.style.opacity=".5";
+
+gravityValue.style.fontSize="13px";
+
+gravityValue.style.marginTop="5px";
+
+
+document
+.getElementById("gravitySlider")
+.parentElement
+.appendChild(
+gravityValue
+);
+
+
+
+document
+.getElementById("gravitySlider")
+.oninput=function(){
+
+    engine.gravity.y =
+    Number(this.value);
+
+
+    gravityValue.textContent =
+    "Gravity: "+
+    this.value;
+
+};
+
+
+
+
+// Initial text
+
+gravityValue.textContent =
+"Gravity: 1";
+
+
+
+
+// Secret button hover effect
+
+const secret =
+document.getElementById(
+"secretButton"
+);
+
+
+secret.onmouseenter=()=>{
+
+    secret.style.transform=
+    "rotate(180deg) scale(1.15)";
+
+};
+
+
+secret.onmouseleave=()=>{
+
+    secret.style.transform=
+    "";
+
+};
+
+
+
+
+// Spawn example objects automatically
+
+setTimeout(()=>{
+
+    spawnObjects();
+
+},500);
+
+
+
+
+// Prevent accidental scrolling
+
+window.addEventListener(
+"wheel",
+e=>{
+    if(e.ctrlKey)
+        e.preventDefault();
+},
+{
+    passive:false
+});
+
+</script>
+
+
+</body>
+</html>
