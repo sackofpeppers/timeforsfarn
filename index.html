@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -8,191 +10,470 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
 
+
 <style>
-* {
-    box-sizing: border-box;
-    user-select: none;
+
+*{
+    box-sizing:border-box;
+    user-select:none;
 }
 
-body {
-    margin: 0;
-    overflow: hidden;
-    background: #0b0d12;
-    font-family: "Segoe UI", Arial, sans-serif;
-    color: white;
+
+body{
+
+    margin:0;
+    overflow:hidden;
+
+    background:#090b10;
+
+    font-family:
+    "Segoe UI",
+    Arial,
+    sans-serif;
+
+    color:white;
 }
 
-#physicsCanvas {
-    position: absolute;
-    top: 0;
-    left: 0;
+
+
+#physicsCanvas{
+
+    position:absolute;
+
+    top:0;
+    left:0;
+
 }
 
-/* ---------- LEFT MENU ---------- */
 
-#menu {
-    position: fixed;
-    left: -320px;
-    top: 0;
-    width: 320px;
-    height: 100%;
-    background: rgba(20,25,35,0.92);
-    backdrop-filter: blur(15px);
-    border-right: 1px solid rgba(255,255,255,0.1);
-    padding: 25px;
-    transition: 0.45s cubic-bezier(.16,1,.3,1);
-    z-index: 10;
-    overflow-y: auto;
+
+
+/* MENU */
+
+
+#menu{
+
+    position:fixed;
+
+    left:-330px;
+    top:0;
+
+    width:330px;
+    height:100%;
+
+    padding:25px;
+
+
+    background:
+    rgba(20,25,35,.92);
+
+    backdrop-filter:blur(18px);
+
+
+    border-right:
+    1px solid rgba(255,255,255,.1);
+
+
+    transition:
+    .45s cubic-bezier(.16,1,.3,1);
+
+
+    z-index:10;
+
+    overflow-y:auto;
+
 }
 
-#menu.open {
-    left: 0;
+
+
+#menu.open{
+
+    left:0;
+
 }
 
-h1 {
-    margin-top: 0;
-    font-size: 28px;
+
+
+h1{
+
+    margin-top:0;
+
 }
 
-.section {
-    margin-top: 25px;
+
+
+.section{
+
+    margin-top:25px;
+
 }
 
-label {
+
+
+label{
+
     display:block;
+
     margin-bottom:8px;
+
     opacity:.8;
+
 }
 
 
-button {
+
+button{
+
     width:100%;
+
     padding:12px;
-    margin:6px 0;
+
+    margin:5px 0;
+
+
     border:none;
-    border-radius:12px;
+
+    border-radius:14px;
+
+
     background:#202838;
+
     color:white;
-    font-size:15px;
+
+
     cursor:pointer;
+
+
+    font-size:15px;
+
+
     transition:.15s;
-}
 
-button:hover {
-    background:#2d3950;
-    transform:translateY(-2px);
-}
-
-button:active {
-    transform:scale(.94);
 }
 
 
-input[type="number"] {
+
+button:hover{
+
+    background:#33405a;
+
+    transform:
+    translateY(-2px);
+
+}
+
+
+
+button:active{
+
+    transform:
+    scale(.93);
+
+}
+
+
+
+input{
+
     width:100%;
+
     padding:12px;
+
     border-radius:12px;
+
     border:none;
+
     background:#151b27;
+
     color:white;
-    font-size:16px;
+
 }
 
 
-input[type="range"] {
-    width:100%;
-}
 
+input[type="range"]{
 
-/* ---------- FLOATING BUTTONS ---------- */
-
-#menuButton {
-    position:fixed;
-    top:20px;
-    left:20px;
-    width:50px;
-    height:50px;
-    border-radius:50%;
-    z-index:20;
-}
-
-
-#resetButton {
-    position:fixed;
-    bottom:20px;
-    left:20px;
-    width:120px;
-    z-index:20;
-}
-
-
-/* ---------- SECRET BUTTON ---------- */
-
-#secretButton {
-    position:fixed;
-    right:20px;
-    top:20px;
-    width:35px;
-    height:35px;
-    border-radius:50%;
     padding:0;
-    background:#151923;
+
 }
 
 
-/* ---------- KEYPAD ---------- */
 
-#keypad {
+/* FLOAT BUTTONS */
+
+
+#menuButton{
+
     position:fixed;
+
+    top:20px;
+
+    left:20px;
+
+
+    width:50px;
+
+    height:50px;
+
+
+    border-radius:50%;
+
+
+    z-index:20;
+
+}
+
+
+
+#resetButton{
+
+    position:fixed;
+
+    bottom:20px;
+
+    left:20px;
+
+
+    width:120px;
+
+
+    z-index:20;
+
+}
+
+
+
+/* SECRET BUTTON */
+
+
+#secretButton{
+
+    position:fixed;
+
+    right:20px;
+
+    top:20px;
+
+
+    width:38px;
+
+    height:38px;
+
+
+    border-radius:50%;
+
+    padding:0;
+
+
+    z-index:20;
+
+}
+
+
+
+/* KEYPAD */
+
+
+#keypad{
+
+
+    position:fixed;
+
+
     inset:0;
-    background:rgba(0,0,0,.7);
+
+
     display:none;
+
+
     align-items:center;
+
     justify-content:center;
+
+
+    background:
+    rgba(0,0,0,.7);
+
+
     z-index:30;
+
+
 }
 
-#keypadBox {
-    background:#151b27;
+
+
+#keypadBox{
+
+
+    width:320px;
+
+
     padding:30px;
+
+
     border-radius:25px;
-    width:300px;
+
+
+    background:#151b27;
+
+
     text-align:center;
+
+
+    animation:
+    popup .25s ease;
+
 }
 
 
-.key {
-    width:70px;
-    display:inline-block;
-    margin:5px;
+
+@keyframes popup{
+
+from{
+
+transform:scale(.7);
+
+opacity:0;
+
+}
+
+to{
+
+transform:scale(1);
+
+opacity:1;
+
+}
+
 }
 
 
-#alarmOverlay {
+
+.closeButton{
+
+
+    position:absolute;
+
+    width:35px;
+
+    height:35px;
+
+
+}
+
+
+
+#closeKeypad{
+
+
+    position:absolute;
+
+    margin-left:120px;
+
+    margin-top:-20px;
+
+
+    width:35px;
+
+    height:35px;
+
+    border-radius:50%;
+
+}
+
+
+
+#codeDisplay{
+
+    font-size:25px;
+
+    letter-spacing:8px;
+
+    margin:15px;
+
+}
+
+
+
+
+.keyGrid{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(3,1fr);
+
+    gap:10px;
+
+}
+
+
+
+.key{
+
+    height:60px;
+
+    margin:0;
+
+    font-size:20px;
+
+}
+
+
+
+/* ALARM */
+
+
+#alarmOverlay{
+
     position:fixed;
+
     inset:0;
-    pointer-events:none;
+
+
     background:red;
+
+
     opacity:0;
+
+
+    pointer-events:none;
+
+
     z-index:25;
-    transition:.2s;
-}
 
-.alarm {
-    animation:alarmFlash .25s infinite alternate;
 }
 
 
-@keyframes alarmFlash {
-    from {
-        opacity:.2;
-    }
-    to {
-        opacity:.6;
-    }
+
+.alarm{
+
+    animation:
+    alarmFlash .25s infinite alternate;
+
 }
+
+
+
+@keyframes alarmFlash{
+
+from{
+
+opacity:.2;
+
+}
+
+to{
+
+opacity:.65;
+
+}
+
+}
+
 
 </style>
+
 </head>
 
 
@@ -205,28 +486,52 @@ input[type="range"] {
 <div id="alarmOverlay"></div>
 
 
-<button id="menuButton">☰</button>
+
+<button id="menuButton">
+☰
+</button>
 
 
-<button id="resetButton">Reset</button>
+<button id="resetButton">
+Reset
+</button>
 
 
-<button id="secretButton">?</button>
+<button id="secretButton">
+?
+</button>
 
 
 
 <div id="menu">
 
-<h1>Physics Lab</h1>
+
+<h1>
+Physics Lab
+</h1>
+
 
 
 <div class="section">
 
-<label>Spawn objects</label>
 
-<input id="spawnAmount" type="number" value="10" min="1">
+<label>
+Spawn amount
+</label>
 
-<button onclick="spawnObjects()">Spawn</button>
+
+<input
+id="spawnAmount"
+type="number"
+value="10"
+min="1"
+>
+
+
+<button onclick="spawnObjects()">
+Spawn
+</button>
+
 
 </div>
 
@@ -234,36 +539,85 @@ input[type="range"] {
 
 <div class="section">
 
-<label>Shape</label>
+
+<label>
+Shape
+</label>
+
 
 <button onclick="changeShape('circle')">
 Circle
 </button>
 
+
 <button onclick="changeShape('square')">
 Square
 </button>
+
 
 <button onclick="changeShape('triangle')">
 Triangle
 </button>
 
+
 </div>
 
 
 
 <div class="section">
 
-<label>Gravity</label>
 
-<input 
+<label>
+Material
+</label>
+
+
+<button onclick="setMaterial('rubber')">
+🟣 Rubber
+</button>
+
+
+<button onclick="setMaterial('ice')">
+🔵 Ice
+</button>
+
+
+<button onclick="setMaterial('metal')">
+⚫ Metal
+</button>
+
+
+<button onclick="setMaterial('bouncy')">
+🟢 Bouncy Ball
+</button>
+
+
+<button onclick="setMaterial('wood')">
+🟤 Wood
+</button>
+
+
+</div>
+
+
+
+<div class="section">
+
+
+<label>
+Gravity
+</label>
+
+
+<input
 id="gravitySlider"
 type="range"
 min="0"
 max="2"
-step="0.05"
+step=".05"
 value="1"
 >
+
 
 </div>
 
@@ -271,9 +625,13 @@ value="1"
 
 <div class="section">
 
-<label>Object size</label>
 
-<input 
+<label>
+Size
+</label>
+
+
+<input
 id="sizeSlider"
 type="range"
 min="10"
@@ -281,18 +639,21 @@ max="60"
 value="25"
 >
 
+
 </div>
 
 
 
 <div class="section">
 
+
 <button onclick="toggleFreeze()">
-Freeze / Unfreeze
+Freeze
 </button>
 
+
 <button onclick="clearObjects()">
-Clear Objects
+Clear
 </button>
 
 
@@ -305,13 +666,27 @@ Clear Objects
 
 <div id="keypad">
 
+
 <div id="keypadBox">
 
-<h2>ENTER CODE</h2>
 
-<div id="codeDisplay">----</div>
+<button id="closeKeypad">
+X
+</button>
 
-<br>
+
+<h2>
+ENTER CODE
+</h2>
+
+
+<div id="codeDisplay">
+----
+</div>
+
+
+
+<div class="keyGrid">
 
 
 <button class="key" onclick="pressKey(1)">1</button>
@@ -326,13 +701,16 @@ Clear Objects
 <button class="key" onclick="pressKey(8)">8</button>
 <button class="key" onclick="pressKey(9)">9</button>
 
-</div>
 
 </div>
 
 
+</div>
 
+
+</div>
 <script>
+
 
 const {
 Engine,
@@ -340,42 +718,64 @@ Render,
 Runner,
 Bodies,
 Composite,
-Body
-} = Matter;
+Body,
+Mouse,
+MouseConstraint
+}=Matter;
 
 
-const canvas=document.getElementById("physicsCanvas");
+
+const canvas =
+document.getElementById("physicsCanvas");
 
 
-const engine=Engine.create();
+
+const engine =
+Engine.create();
+
 
 
 engine.gravity.y=1;
 
 
 
-const render=Render.create({
+const render =
+Render.create({
 
 canvas:canvas,
 
 engine:engine,
 
 options:{
+
 width:window.innerWidth,
+
 height:window.innerHeight,
+
 wireframes:false,
-background:"#0b0d12"
+
+background:"#090b10"
+
 }
 
 });
 
 
+
 Render.run(render);
 
 
-const runner=Runner.create();
 
-Runner.run(runner,engine);
+const runner =
+Runner.create();
+
+
+Runner.run(
+runner,
+engine
+);
+
+
 
 
 
@@ -383,381 +783,543 @@ let objects=[];
 
 let currentShape="circle";
 
+let currentMaterial="rubber";
+
 let frozen=false;
 
 
 
-function resize(){
 
-render.canvas.width=window.innerWidth;
-render.canvas.height=window.innerHeight;
 
-Render.lookAt(render,{
-min:{x:0,y:0},
-max:{x:window.innerWidth,y:window.innerHeight}
-});
+
+// MATERIAL SETTINGS
+
+
+const materials={
+
+
+rubber:{
+
+restitution:.95,
+
+friction:.4,
+
+density:.002,
+
+color:"#c084fc"
+
+},
+
+
+ice:{
+
+restitution:.7,
+
+friction:.02,
+
+density:.001,
+
+color:"#60a5fa"
+
+},
+
+
+metal:{
+
+restitution:.25,
+
+friction:.7,
+
+density:.008,
+
+color:"#9ca3af"
+
+},
+
+
+bouncy:{
+
+restitution:1.05,
+
+friction:.15,
+
+density:.001,
+
+color:"#4ade80"
+
+},
+
+
+wood:{
+
+restitution:.45,
+
+friction:.5,
+
+density:.003,
+
+color:"#a16207"
 
 }
 
 
-window.addEventListener("resize",resize);
+};
+
+
+
+
+
+
+
+// RESIZE
+
+
+function resize(){
+
+
+render.canvas.width =
+window.innerWidth;
+
+
+render.canvas.height =
+window.innerHeight;
+
+
+Render.lookAt(
+render,
+{
+
+min:{x:0,y:0},
+
+max:{
+x:window.innerWidth,
+y:window.innerHeight
+}
+
+}
+);
+
+
+}
+
+
+
+window.addEventListener(
+"resize",
+resize
+);
+
 
 resize();
 
 
 
-function createWalls(){
-
-let w=window.innerWidth;
-let h=window.innerHeight;
 
 
-Composite.add(engine.world,[
+// WALLS
 
-Bodies.rectangle(w/2,-25,w,50,{isStatic:true}),
 
-Bodies.rectangle(w/2,h+25,w,50,{isStatic:true}),
+Composite.add(
+engine.world,
 
-Bodies.rectangle(-25,h/2,50,h,{isStatic:true}),
+[
 
-Bodies.rectangle(w+25,h/2,50,h,{isStatic:true})
+Bodies.rectangle(
+window.innerWidth/2,
+-25,
+window.innerWidth,
+50,
+{isStatic:true}
+),
 
-]);
+
+Bodies.rectangle(
+window.innerWidth/2,
+window.innerHeight+25,
+window.innerWidth,
+50,
+{isStatic:true}
+),
+
+
+Bodies.rectangle(
+-25,
+window.innerHeight/2,
+50,
+window.innerHeight,
+{isStatic:true}
+),
+
+
+Bodies.rectangle(
+window.innerWidth+25,
+window.innerHeight/2,
+50,
+window.innerHeight,
+{isStatic:true}
+)
+
+]
+
+);
+
+
+
+
+
+
+
+// MATERIAL SELECT
+
+
+function setMaterial(type){
+
+currentMaterial=type;
 
 }
 
 
-createWalls();
-// ---------- MENU ----------
 
-const menu = document.getElementById("menu");
 
-document.getElementById("menuButton").onclick = () => {
-    menu.classList.toggle("open");
+
+function createObject(x,y,size){
+
+
+let mat =
+materials[currentMaterial];
+
+
+let options={
+
+restitution:
+mat.restitution,
+
+friction:
+mat.friction,
+
+density:
+mat.density,
+
+
+render:{
+
+fillStyle:
+mat.color
+
+}
+
 };
 
 
-// ---------- SPAWNING ----------
+
+let obj;
+
+
+
+if(currentShape==="circle"){
+
+obj=Bodies.circle(
+x,
+y,
+size,
+options
+);
+
+}
+
+
+
+if(currentShape==="square"){
+
+obj=Bodies.rectangle(
+x,
+y,
+size*2,
+size*2,
+options
+);
+
+}
+
+
+
+if(currentShape==="triangle"){
+
+obj=Bodies.polygon(
+x,
+y,
+3,
+size*1.5,
+options
+);
+
+}
+
+
+
+
+obj.plugin={
+
+material:currentMaterial
+
+};
+
+
+
+return obj;
+
+
+}
+
+
+
+
+
+
+
+// SPAWN
+
 
 function spawnObjects(){
 
-    let amount = Number(
-        document.getElementById("spawnAmount").value
-    );
 
-    let size =
-        Number(
-            document.getElementById("sizeSlider").value
-        );
-
-
-    for(let i=0;i<amount;i++){
-
-        let x =
-            Math.random() *
-            (window.innerWidth-100)+50;
-
-        let y =
-            Math.random()*200+50;
+let amount =
+Number(
+document.getElementById(
+"spawnAmount"
+).value
+);
 
 
-        let obj;
+
+let size =
+Number(
+document.getElementById(
+"sizeSlider"
+).value
+);
 
 
-        if(currentShape==="circle"){
-
-            obj = Bodies.circle(
-                x,
-                y,
-                size,
-                {
-                    restitution:0.8,
-                    friction:0.1,
-                    render:{
-                        fillStyle:
-                        randomColour()
-                    }
-                }
-            );
-
-        }
 
 
-        if(currentShape==="square"){
 
-            obj = Bodies.rectangle(
-                x,
-                y,
-                size*2,
-                size*2,
-                {
-                    restitution:0.8,
-                    friction:0.1,
-                    render:{
-                        fillStyle:
-                        randomColour()
-                    }
-                }
-            );
-
-        }
+for(
+let i=0;
+i<amount;
+i++
+){
 
 
-        if(currentShape==="triangle"){
+let obj =
+createObject(
 
-            obj = Bodies.polygon(
-                x,
-                y,
-                3,
-                size*1.5,
-                {
-                    restitution:0.8,
-                    render:{
-                        fillStyle:
-                        randomColour()
-                    }
-                }
-            );
+Math.random()*
+(window.innerWidth-100)+50,
 
-        }
+Math.random()*200+50,
+
+size
+
+);
 
 
-        objects.push(obj);
 
-        Composite.add(
-            engine.world,
-            obj
-        );
+objects.push(obj);
 
-    }
+
+Composite.add(
+engine.world,
+obj
+);
+
 
 }
 
 
 
-function randomColour(){
-
-    let colours=[
-        "#6ee7ff",
-        "#a78bfa",
-        "#34d399",
-        "#f472b6",
-        "#facc15"
-    ];
-
-    return colours[
-        Math.floor(
-            Math.random()*colours.length
-        )
-    ];
-
 }
 
 
 
-// ---------- SHAPE CHANGING ----------
+
+
+
+
+// CHANGE SHAPE
 
 
 function changeShape(shape){
 
-    currentShape=shape;
+
+currentShape=shape;
 
 
-    let size =
-        Number(
-            document.getElementById("sizeSlider").value
-        );
+
+objects.forEach(old=>{
 
 
-    objects.forEach(old=>{
+let pos=old.position;
 
 
-        let pos=old.position;
+let size=
+Number(
+document.getElementById(
+"sizeSlider"
+).value
+);
 
 
-        Composite.remove(
-            engine.world,
-            old
-        );
+
+Composite.remove(
+engine.world,
+old
+);
 
 
-        let replacement;
+
+let replacement =
+createObject(
+pos.x,
+pos.y,
+size
+);
 
 
-        if(shape==="circle"){
 
-            replacement =
-            Bodies.circle(
-                pos.x,
-                pos.y,
-                size,
-                {
-                    restitution:.8,
-                    render:{
-                        fillStyle:
-                        old.render.fillStyle
-                    }
-                }
-            );
-
-        }
+Body.setVelocity(
+replacement,
+old.velocity
+);
 
 
-        if(shape==="square"){
 
-            replacement =
-            Bodies.rectangle(
-                pos.x,
-                pos.y,
-                size*2,
-                size*2,
-                {
-                    restitution:.8,
-                    render:{
-                        fillStyle:
-                        old.render.fillStyle
-                    }
-                }
-            );
-
-        }
+objects[
+objects.indexOf(old)
+]=replacement;
 
 
-        if(shape==="triangle"){
 
-            replacement =
-            Bodies.polygon(
-                pos.x,
-                pos.y,
-                3,
-                size*1.5,
-                {
-                    restitution:.8,
-                    render:{
-                        fillStyle:
-                        old.render.fillStyle
-                    }
-                }
-            );
-
-        }
+Composite.add(
+engine.world,
+replacement
+);
 
 
-        objects[
-            objects.indexOf(old)
-        ]=replacement;
 
+});
 
-        Composite.add(
-            engine.world,
-            replacement
-        );
-
-
-    });
 
 }
 
 
 
-// ---------- GRAVITY ----------
+
+
+
+
+// GRAVITY
 
 
 document
-.getElementById("gravitySlider")
+.getElementById(
+"gravitySlider"
+)
 .oninput=function(){
 
-    engine.gravity.y =
-        Number(this.value);
+
+engine.gravity.y=
+Number(this.value);
+
 
 };
 
 
 
 
-// ---------- SIZE UPDATE ----------
-
-
-document
-.getElementById("sizeSlider")
-.oninput=function(){
-
-    let size=Number(this.value);
-
-
-    objects.forEach(o=>{
-
-        Body.scale(
-            o,
-            size/o.bounds.max.x,
-            size/o.bounds.max.y
-        );
-
-    });
-
-};
 
 
 
-
-// ---------- CLEAR ----------
+// CLEAR
 
 
 function clearObjects(){
 
-    objects.forEach(o=>{
 
-        Composite.remove(
-            engine.world,
-            o
-        );
-
-    });
+objects.forEach(o=>{
 
 
-    objects=[];
+Composite.remove(
+engine.world,
+o
+);
+
+
+});
+
+
+objects=[];
+
 
 }
 
 
 
 
-// ---------- FREEZE ----------
+
+
+
+// FREEZE
 
 
 function toggleFreeze(){
 
-    frozen=!frozen;
+
+frozen=!frozen;
 
 
-    objects.forEach(o=>{
 
-        Body.setStatic(
-            o,
-            frozen
-        );
+objects.forEach(o=>{
 
-    });
+
+Body.setStatic(
+o,
+frozen
+);
+
+
+});
+
 
 }
 
 
 
 
-// ---------- RESET ----------
+
+
+
+// RESET
 
 
 document
-.getElementById("resetButton")
+.getElementById(
+"resetButton"
+)
 .onclick=function(){
 
-    clearObjects();
 
-    engine.gravity.y=1;
+clearObjects();
 
-    document
-    .getElementById("gravitySlider")
-    .value=1;
+
+engine.gravity.y=1;
+
+
+document
+.getElementById(
+"gravitySlider"
+)
+.value=1;
+
 
 };
 
@@ -765,11 +1327,69 @@ document
 
 
 
-// ---------- SECRET KEYPAD ----------
+
+// MOUSE DRAGGING
+
+
+const mouse =
+Mouse.create(
+render.canvas
+);
+
+
+
+const mouseConstraint =
+MouseConstraint.create(
+
+engine,
+
+{
+
+mouse:mouse,
+
+
+constraint:{
+
+stiffness:.18,
+
+
+render:{
+
+visible:false
+
+}
+
+}
+
+
+}
+
+);
+
+
+
+
+Composite.add(
+engine.world,
+mouseConstraint
+);
+
+
+
+render.mouse=mouse;
+
+
+
+</script>
+<script>
+
+
+// ---------- KEYPAD ----------
 
 
 const keypad =
 document.getElementById("keypad");
+
 
 const display =
 document.getElementById("codeDisplay");
@@ -778,49 +1398,140 @@ document.getElementById("codeDisplay");
 let entered="";
 
 
+
 document
 .getElementById("secretButton")
 .onclick=function(){
 
-    keypad.style.display="flex";
 
-    entered="";
+keypad.style.display="flex";
 
-    display.textContent="----";
+
+entered="";
+
+
+display.textContent="----";
+
 
 };
 
 
 
 
-function pressKey(number){
 
-    entered += number;
-
-
-    display.textContent =
-    entered.padEnd(4,"-");
+function closeKeypad(){
 
 
-    if(entered.length===4){
+keypad.style.display="none";
 
-        if(entered==="9874"){
 
-            activateChaos();
+entered="";
 
-        }
 
-        else{
+display.textContent="----";
 
-            entered="";
-
-            display.textContent="----";
-
-        }
-
-    }
 
 }
+
+
+
+
+document
+.getElementById("closeKeypad")
+.onclick =
+closeKeypad;
+
+
+
+
+// Click outside window closes it
+
+keypad.onclick=function(e){
+
+
+if(e.target===keypad){
+
+closeKeypad();
+
+}
+
+
+};
+
+
+
+
+
+// Escape closes popup
+
+document.addEventListener(
+"keydown",
+function(e){
+
+
+if(e.key==="Escape"){
+
+closeKeypad();
+
+}
+
+
+});
+
+
+
+
+
+
+// KEYPAD INPUT
+
+
+function pressKey(number){
+
+
+entered += number;
+
+
+
+display.textContent =
+entered.padEnd(
+4,
+"-"
+);
+
+
+
+if(entered.length===4){
+
+
+if(entered==="9874"){
+
+
+activateChaos();
+
+
+}
+
+else{
+
+
+entered="";
+
+
+display.textContent="----";
+
+
+}
+
+
+}
+
+
+}
+
+
+
+
 
 
 
@@ -829,261 +1540,245 @@ function pressKey(number){
 // ---------- CHAOS MODE ----------
 
 
+
 function activateChaos(){
 
 
-    keypad.style.display="none";
 
-
-    const overlay =
-    document.getElementById(
-        "alarmOverlay"
-    );
-
-
-    overlay.classList.add(
-        "alarm"
-    );
+closeKeypad();
 
 
 
-    // make gravity insane
-
-    engine.gravity.y=4;
-
-
-
-    // accelerate everything
-
-    objects.forEach(o=>{
-
-
-        Body.setVelocity(
-            o,
-            {
-                x:
-                (Math.random()-0.5)*40,
-
-                y:
-                (Math.random()-0.5)*40
-            }
-        );
-
-
-    });
+const overlay =
+document.getElementById(
+"alarmOverlay"
+);
 
 
 
-    // artificial alarm sound
-
-    let audio =
-    new AudioContext();
-
-
-    let oscillator =
-    audio.createOscillator();
-
-
-    let gain =
-    audio.createGain();
-
-
-    oscillator.type="square";
-
-    oscillator.frequency.value=600;
-
-    gain.gain.value=.05;
-
-
-    oscillator.connect(gain);
-
-    gain.connect(
-        audio.destination
-    );
-
-
-    oscillator.start();
+overlay.classList.add(
+"alarm"
+);
 
 
 
-    setTimeout(()=>{
 
 
-        oscillator.stop();
+let oldGravity =
+engine.gravity.y;
 
 
-        overlay.classList.remove(
-            "alarm"
-        );
+
+engine.gravity.y=4;
 
 
-        engine.gravity.y =
-        Number(
-            document
-            .getElementById(
-                "gravitySlider"
-            ).value
-        );
 
 
-    },10000);
 
+objects.forEach(o=>{
+
+
+Body.setVelocity(
+
+o,
+
+{
+
+x:
+(Math.random()-.5)*45,
+
+
+y:
+(Math.random()-.5)*45
 
 }
-// ---------- EXTRA POLISH ----------
+
+);
 
 
-// Keyboard shortcuts
 
-document.addEventListener(
-"keydown",
-function(e){
+Body.setAngularVelocity(
 
-    // Open menu
-    if(e.key==="m"){
-        menu.classList.toggle("open");
-    }
+o,
+
+(Math.random()-.5)*2
+
+);
 
 
-    // Reset
-    if(e.key==="r"){
-        clearObjects();
-    }
-
-
-    // Spawn quick object
-    if(e.key===" "){
-        spawnObjects();
-    }
 
 });
 
 
 
 
-// Better object shadows
-
-Matter.Events.on(
-engine,
-"afterUpdate",
-function(){
-
-    objects.forEach(o=>{
-
-        if(o.render){
-
-            o.render.strokeStyle =
-            "rgba(255,255,255,0.15)";
-
-            o.render.lineWidth=1;
-
-        }
-
-    });
-
-});
 
 
 
-
-// Smooth gravity display
-
-let gravityValue =
-document.createElement("div");
+// alarm sound
 
 
-gravityValue.style.opacity=".5";
-
-gravityValue.style.fontSize="13px";
-
-gravityValue.style.marginTop="5px";
+let audio =
+new AudioContext();
 
 
-document
-.getElementById("gravitySlider")
-.parentElement
-.appendChild(
-gravityValue
+
+let oscillator =
+audio.createOscillator();
+
+
+
+let gain =
+audio.createGain();
+
+
+
+oscillator.type="sawtooth";
+
+
+oscillator.frequency.value=700;
+
+
+gain.gain.value=.04;
+
+
+
+oscillator.connect(gain);
+
+
+gain.connect(
+audio.destination
 );
 
 
 
-document
-.getElementById("gravitySlider")
-.oninput=function(){
-
-    engine.gravity.y =
-    Number(this.value);
-
-
-    gravityValue.textContent =
-    "Gravity: "+
-    this.value;
-
-};
+oscillator.start();
 
 
 
 
-// Initial text
-
-gravityValue.textContent =
-"Gravity: 1";
 
 
-
-
-// Secret button hover effect
-
-const secret =
-document.getElementById(
-"secretButton"
-);
-
-
-secret.onmouseenter=()=>{
-
-    secret.style.transform=
-    "rotate(180deg) scale(1.15)";
-
-};
-
-
-secret.onmouseleave=()=>{
-
-    secret.style.transform=
-    "";
-
-};
-
-
-
-
-// Spawn example objects automatically
 
 setTimeout(()=>{
 
-    spawnObjects();
+
+
+oscillator.stop();
+
+
+
+overlay.classList.remove(
+"alarm"
+);
+
+
+
+engine.gravity.y =
+Number(
+document.getElementById(
+"gravitySlider"
+).value
+);
+
+
+
+},10000);
+
+
+
+}
+
+
+
+
+
+
+
+
+// ---------- EXTRA EFFECTS ----------
+
+
+
+Matter.Events.on(
+engine,
+"collisionStart",
+function(event){
+
+
+event.pairs.forEach(pair=>{
+
+
+let a=pair.bodyA;
+
+let b=pair.bodyB;
+
+
+
+let impact =
+Math.abs(
+a.velocity.x-b.velocity.x
+)
++
+Math.abs(
+a.velocity.y-b.velocity.y
+);
+
+
+
+// little shake on strong impacts
+
+if(impact>15){
+
+
+document.body.style.transform =
+"scale(1.002)";
+
+
+setTimeout(()=>{
+
+
+document.body.style.transform =
+"";
+
+
+},60);
+
+
+}
+
+
+
+});
+
+
+});
+
+
+
+
+
+
+
+
+
+// ---------- STARTUP ----------
+
+
+
+setTimeout(()=>{
+
+
+spawnObjects();
+
 
 },500);
 
 
 
-
-// Prevent accidental scrolling
-
-window.addEventListener(
-"wheel",
-e=>{
-    if(e.ctrlKey)
-        e.preventDefault();
-},
-{
-    passive:false
-});
-
 </script>
 
 
 </body>
+
 </html>
