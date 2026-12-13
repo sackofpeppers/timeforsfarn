@@ -1459,7 +1459,7 @@ document
 
 
 engine.gravity.y=
-Number(this.value);
+Number(this.value) * 4;
 
 
 };
@@ -1582,6 +1582,7 @@ mouse:mouse,
 constraint:{
 
 stiffness:.18,
+damping:.2,
 
 
 render:{
@@ -1627,6 +1628,13 @@ Matter.Events.on(engine,"beforeUpdate",()=>{
 
     mouse.position.x = mouse.absolute.x;
     mouse.position.y = mouse.absolute.y;
+
+    if(mouseConstraint.body){
+        Body.setVelocity(mouseConstraint.body,{
+            x: mouseConstraint.body.velocity.x * 0.9,
+            y: mouseConstraint.body.velocity.y * 0.9
+        });
+    }
 
 });
 
