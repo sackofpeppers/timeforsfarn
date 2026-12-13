@@ -1620,7 +1620,14 @@ mouseConstraint
 
 
 render.mouse=mouse;
+mouse.pixelRatio = window.devicePixelRatio;
 
+Matter.Events.on(engine,"beforeUpdate",()=>{
+
+    mouse.position.x = mouse.absolute.x;
+    mouse.position.y = mouse.absolute.y;
+
+});
 
 
 </script>
