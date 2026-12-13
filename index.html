@@ -1773,7 +1773,6 @@ display.textContent="----";
 
 
 
-
 // ---------- CHAOS MODE ----------
 
 
@@ -2110,11 +2109,15 @@ function activateSnid(showMessage=true){
 
     snidMode=true;
 
+    if(!document.getElementById("snidBorder")){
+
     snidBorderElement = document.createElement("div");
 
     snidBorderElement.id = "snidBorder";
 
     document.body.appendChild(snidBorderElement);
+
+}
 
 
     if(showMessage){
@@ -2498,16 +2501,24 @@ document.body.appendChild(result);
 
 document.getElementById("backButton").onclick=function(){
 
-    let border = document.getElementById("snidBorder");
+    snidMode=false;
 
-    if(border){
-        border.remove();
-    }
+    // Remove every possible Snid element
+    document.querySelectorAll("#snidBorder").forEach(e=>{
+        e.remove();
+    });
 
-    let countdown = document.getElementById("snidCountdown");
+    document.querySelectorAll("#snidCountdown").forEach(e=>{
+        e.remove();
+    });
 
-    if(countdown){
-        countdown.remove();
+    document.querySelectorAll("#snidTimer").forEach(e=>{
+        e.remove();
+    });
+
+    if(snidCountdownInterval){
+        clearInterval(snidCountdownInterval);
+        snidCountdownInterval=null;
     }
 
     exitSnid();
