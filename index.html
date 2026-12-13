@@ -1588,9 +1588,7 @@ damping:.2,
 
 
 render:{
-
 visible:false
-
 }
 
 },
@@ -1600,6 +1598,26 @@ visible:false
 );
 
 
+// Keep mouse position synced
+Matter.Events.on(engine,"beforeUpdate",()=>{
+
+    mouse.position.x = mouse.absolute.x;
+    mouse.position.y = mouse.absolute.y;
+
+});
+
+
+// Snap grabbed objects to their center
+Matter.Events.on(mouseConstraint, "startdrag", function(event){
+
+    let body = event.body;
+
+    Body.setPosition(body, {
+        x: mouse.position.x,
+        y: mouse.position.y
+    });
+
+});
 
 
 Matter.Events.on(engine,"beforeUpdate",()=>{
@@ -1623,17 +1641,8 @@ mouseConstraint
 );
 
 
-render.mouse=mouse;
+render.mouse = mouse;
 mouse.pixelRatio = window.devicePixelRatio;
-
-Matter.Events.on(engine,"beforeUpdate",()=>{
-
-    mouse.position.x = mouse.absolute.x;
-    mouse.position.y = mouse.absolute.y;
-
-
-});
-
 
 </script>
 <script>
