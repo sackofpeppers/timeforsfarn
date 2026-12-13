@@ -2078,10 +2078,9 @@ function showSnidMessage(){
     let msg=document.createElement("div");
 
     msg.style.position="fixed";
-    msg.style.inset="0";
-    msg.style.display="flex";
-    msg.style.alignItems="center";
-    msg.style.justifyContent="center";
+    msg.style.top="35%";
+    msg.style.left="50%";
+    msg.style.transform="translate(-50%, -50%)";
     msg.style.fontSize="50px";
     msg.style.fontWeight="bold";
     msg.style.color="white";
@@ -2096,7 +2095,7 @@ function showSnidMessage(){
     },1500);
 
 }
-function activateSnid(showMessage=true){
+function activateSnid(){
 
 
     closeKeypad();
@@ -2107,24 +2106,14 @@ function activateSnid(showMessage=true){
 
     snidMode=true;
 
-    snidBorderElement = document.createElement("div");
+snidBorderElement = document.createElement("div");
 
-    snidBorderElement.id = "snidBorder";
+snidBorderElement.id = "snidBorder";
 
-    document.body.appendChild(snidBorderElement);
+document.body.appendChild(snidBorderElement);
 
-
-   if(showMessage){
-
+if(showMessage){
     showSnidMessage();
-
-    setTimeout(()=>{
-        startSnidCountdown();
-    },1500);
-
-}else{
-
-
 }
 
     document.getElementById("menuButton").style.display="none";
