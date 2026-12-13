@@ -2519,7 +2519,25 @@ return;
 
 
 
-    let result = document.createElement("div");
+
+let resultTitle = "SNID FAILED";
+
+
+if(Number(time) >= 30){
+
+    resultTitle = "GREAT!";
+
+}
+
+else if(Number(time) >= 10){
+
+    resultTitle = "GOOD JOB!";
+
+}
+
+
+
+let result = document.createElement("div");
 
 result.id="snidResult";
 
@@ -2529,7 +2547,7 @@ result.innerHTML=`
 <div id="snidResultBox">
 
 <h1>
-SNID FAILED
+${resultTitle}
 </h1>
 
 
@@ -2543,7 +2561,7 @@ Best: ${snidBestTime.toFixed(2)} seconds
 </p>
 
 
-<button onclick="document.getElementById('snidResult').remove(); activateSnid(false);">
+<button id="snidContinueButton">
 Continue
 </button>
 
@@ -2555,7 +2573,63 @@ Continue
 
 document.body.appendChild(result);
 
+document.getElementById("snidContinueButton").onclick=function(){
 
+    result.remove();
+
+
+    if(Number(time) >= 20){
+
+        let unlock = document.createElement("div");
+
+        unlock.id="snidResult";
+
+        unlock.innerHTML=`
+
+        <div id="snidResultBox">
+
+        <h1>
+        NEW THING UNLOCKED!
+        </h1>
+
+
+        <p>
+        You unlocked a secret reward.
+        </p>
+
+
+        <button id="unlockContinue">
+        Continue
+        </button>
+
+
+        </div>
+
+        `;
+
+
+        document.body.appendChild(unlock);
+
+
+        document.getElementById("unlockContinue").onclick=function(){
+
+            unlock.remove();
+
+            activateSnid(false);
+
+        };
+
+
+    }
+
+    else{
+
+        activateSnid(false);
+
+    }
+
+
+};
 
 }
 
