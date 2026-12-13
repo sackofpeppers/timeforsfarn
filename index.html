@@ -349,7 +349,7 @@ input[type="range"]{
     bottom:10px;
 
 
-    border:5px solid white;
+    border:5px solid red;
 
 
     z-index:90;
@@ -559,6 +559,69 @@ opacity:.65;
 
 }
 
+#snidResult{
+
+    position:fixed;
+
+    inset:0;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    background:rgba(0,0,0,.65);
+
+    backdrop-filter:blur(10px);
+
+    z-index:200;
+
+}
+
+
+#snidResultBox{
+
+    background:#151b27;
+
+    padding:40px;
+
+    border-radius:25px;
+
+    text-align:center;
+
+    width:350px;
+
+    border:1px solid rgba(255,255,255,.15);
+
+    animation:popup .3s ease;
+
+}
+
+
+#snidResult h1{
+
+    color:#ef4444;
+
+    margin-top:0;
+
+}
+
+
+#snidResult p{
+
+    font-size:20px;
+
+    opacity:.9;
+
+}
+
+
+#snidResult button{
+
+    margin-top:20px;
+
+}
 
 </style>
 
@@ -2060,32 +2123,36 @@ function activateSnid(){
 
 
 
-    snidBall =
-    Bodies.circle(
+   snidBall =
+Bodies.circle(
 
-        window.innerWidth/2,
+    window.innerWidth/2,
 
-        200,
+    250,
 
-        size,
+    size,
 
-        {
+    {
 
-            isStatic:true,
+        isStatic:true,
 
-            restitution:.65,
+        restitution:0.75,
 
-            friction:.3,
+        friction:0.5,
 
-            render:{
+        frictionAir:0,
 
-                fillStyle:"#00ffff"
+        density:0.002,
 
-            }
+        render:{
+
+            fillStyle:"#00ffff"
 
         }
 
-    );
+    }
+
+);
 
 
 
@@ -2163,7 +2230,7 @@ function startSnidCountdown(){
 
 
 
-            setTimeout(()=>{
+           setTimeout(()=>{
 
 
     snidCountdownElement.remove();
@@ -2173,9 +2240,9 @@ function startSnidCountdown(){
 
 
     Body.setStatic(
-        snidBall,
-        false
-    );
+    snidBall,
+    false
+);
 
 
 },500);
@@ -2266,51 +2333,6 @@ Body.setVelocity(
 
 
 
-            // controlled bounce
-
-
-            let distance =
-
-            Matter.Vector.magnitude(
-
-                Matter.Vector.sub(
-
-                    snidBall.position,
-
-                    snidPlayer.position
-
-                )
-
-            );
-
-
-
-            if(
-                distance<120 &&
-                snidBall.velocity.y>0
-            ){
-
-
-                Body.setVelocity(
-
-                    snidBall,
-
-                    {
-
-                        x:
-                        snidBall.velocity.x,
-
-                        y:-12
-
-                    }
-
-                );
-
-
-            }
-
-
-
 
 
             // update timer
@@ -2334,13 +2356,13 @@ Body.setVelocity(
 
 if(
 
-    p.x<15 ||
+    p.x<60 ||
 
-    p.x>window.innerWidth-15 ||
+    p.x>window.innerWidth-60 ||
 
-    p.y<15 ||
+    p.y<60 ||
 
-    p.y>window.innerHeight-15
+    p.y>window.innerHeight-60
 
 ){
 
@@ -2424,17 +2446,41 @@ function endSnid(){
 
 
 
-    alert(
+    let result = document.createElement("div");
 
-        "SNID FAILED\n\n"+
-        "Time: "
-        +time+
-        " seconds\n\n"+
-        "Best: "
-        +snidBestTime.toFixed(2)
-        +" seconds"
+result.id="snidResult";
 
-    );
+
+result.innerHTML=`
+
+<div id="snidResultBox">
+
+<h1>
+SNID FAILED
+</h1>
+
+
+<p>
+Time: ${time} seconds
+</p>
+
+
+<p>
+Best: ${snidBestTime.toFixed(2)} seconds
+</p>
+
+
+<button onclick="document.getElementById('snidResult').remove()">
+Continue
+</button>
+
+
+</div>
+
+`;
+
+
+document.body.appendChild(result);
 
 
 
