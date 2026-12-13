@@ -2060,7 +2060,29 @@ created++;
 
 // ---------- SNID MODE ----------
 
+function showSnidMessage(){
 
+    let msg=document.createElement("div");
+
+    msg.style.position="fixed";
+    msg.style.inset="0";
+    msg.style.display="flex";
+    msg.style.alignItems="center";
+    msg.style.justifyContent="center";
+    msg.style.fontSize="50px";
+    msg.style.fontWeight="bold";
+    msg.style.color="white";
+    msg.style.zIndex="300";
+    msg.innerHTML="SNID MODE ACTIVATED";
+
+    document.body.appendChild(msg);
+
+
+    setTimeout(()=>{
+        msg.remove();
+    },1500);
+
+}
 function activateSnid(){
 
 
@@ -2072,7 +2094,7 @@ function activateSnid(){
 
     snidMode=true;
 
-
+showSnidMessage();
 
     document.getElementById("menuButton").style.display="none";
 
@@ -2083,8 +2105,6 @@ function activateSnid(){
     document.getElementById("backButton").style.display="block";
 
 
-
-    alert("SNID MODE ACTIVATED");
 
 
 
@@ -2136,9 +2156,9 @@ Bodies.circle(
 
         isStatic:true,
 
-        restitution:0.75,
+        restitution:0.95,
 
-        friction:0.5,
+        friction:0.4,
 
         frictionAir:0,
 
@@ -2146,7 +2166,7 @@ Bodies.circle(
 
         render:{
 
-            fillStyle:"#00ffff"
+            fillStyle:"#c084fc"
 
         }
 
@@ -2181,7 +2201,37 @@ document.body.appendChild(
     snidBorderElement
 );
 
-    startSnidCountdown();
+    Matter.Events.on(
+    engine,
+    "beforeUpdate",
+    ()=>{
+
+        if(!snidMode)
+        return;
+
+
+        Body.setPosition(
+            snidPlayer,
+            {
+                x:mouse.position.x,
+                y:mouse.position.y
+            }
+        );
+
+
+        Body.setVelocity(
+            snidPlayer,
+            {
+                x:0,
+                y:0
+            }
+        );
+
+    }
+);
+
+
+startSnidCountdown();
 
 
 
@@ -2295,7 +2345,7 @@ function startSnidGame(){
 
 
 
-    snidUpdateEvent = Matter.Events.on(
+    Matter.Events.on(
 
         engine,
 
@@ -2311,24 +2361,7 @@ function startSnidGame(){
 
 
 
-            // red ball follows mouse
-
-
-            Body.setPosition(
-    snidPlayer,
-    {
-        x:mouse.position.x,
-        y:mouse.position.y
-    }
-);
-
-Body.setVelocity(
-    snidPlayer,
-    {
-        x:0,
-        y:0
-    }
-);
+        
 
 
 
