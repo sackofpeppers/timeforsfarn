@@ -1586,6 +1586,10 @@ constraint:{
 stiffness:.18,
 damping:.2,
 
+pointA:{
+x:0,
+y:0
+},
 
 render:{
 visible:false
@@ -1607,14 +1611,24 @@ Matter.Events.on(engine,"beforeUpdate",()=>{
 });
 
 
-// Snap grabbed objects to their center
+// Snap grabbed objects to center of mouse
 Matter.Events.on(mouseConstraint, "startdrag", function(event){
 
     let body = event.body;
 
+    // move object center directly onto mouse
     Body.setPosition(body, {
         x: mouse.position.x,
         y: mouse.position.y
+    });
+
+    // remove any rotation caused by grabbing edge
+    Body.setAngle(body, body.angle);
+
+    // reset velocity so it doesn't jump
+    Body.setVelocity(body, {
+        x:0,
+        y:0
     });
 
 });
