@@ -1571,21 +1571,34 @@ visible:false
 
 }
 
-}
-
+},
 
 }
 
 );
 
 
+
+
+Matter.Events.on(engine,"beforeUpdate",()=>{
+
+    if(snidMode){
+
+        mouseConstraint.collisionFilter.mask = 0x0001;
+
+    }else{
+
+        mouseConstraint.collisionFilter.mask = 0xFFFFFFFF;
+
+    }
+
+});
 
 
 Composite.add(
 engine.world,
 mouseConstraint
 );
-
 
 
 render.mouse=mouse;
@@ -2094,6 +2107,8 @@ function activateSnid(){
 
     snidMode=true;
 
+
+
 showSnidMessage();
 
     document.getElementById("menuButton").style.display="none";
@@ -2112,58 +2127,65 @@ showSnidMessage();
 
 
 
-    snidPlayer =
-    Bodies.circle(
 
-        window.innerWidth/2,
+// RED BALL
 
-        window.innerHeight-150,
-
-        size,
-
-        {
-
-            friction:0,
-
-            frictionAir:0,
-
-            restitution:0.8,
-
-            isStatic:false,
-
-            render:{
-
-                fillStyle:"#ff0000"
-
-            }
-
-        }
-
-    );
-
-
-
-   snidBall =
+snidPlayer =
 Bodies.circle(
 
     window.innerWidth/2,
 
-    250,
+    window.innerHeight/2,
 
     size,
 
     {
 
-        isStatic:true,
+        restitution:0.8,
+
+        friction:0.4,
+
+        density:0.002,
+        collisionFilter:{
+    category:0x0001
+},
+
+        render:{
+
+            fillStyle:"#ff0000"
+
+        }
+
+    }
+
+);
+
+
+
+// RUBBER BALL
+
+snidBall =
+Bodies.circle(
+
+    window.innerWidth/2,
+
+    window.innerHeight/2 - 150,
+
+    size,
+
+    {
 
         restitution:0.95,
 
-        friction:0.1,
-
-        frictionAir:0,
+        friction:0.4,
 
         density:0.002,
 
+        collisionFilter:{
+    category:0x0002,
+    mask:0xFFFFFFFF
+},
+        
         render:{
 
             fillStyle:"#c084fc"
@@ -2176,58 +2198,17 @@ Bodies.circle(
 
 
 
-    Composite.add(
-
-        engine.world,
-
-        [
-
-            snidPlayer,
-
-            snidBall
-
-        ]
-
-    );
-
-snidBorderElement =
-document.createElement("div");
 
 
-snidBorderElement.id="snidBorder";
+Composite.add(
 
+    engine.world,
 
-document.body.appendChild(
-    snidBorderElement
-);
+    [
+        snidPlayer,
+        snidBall
+    ]
 
-    Matter.Events.on(
-    engine,
-    "beforeUpdate",
-    ()=>{
-
-        if(!snidMode)
-        return;
-
-Body.setVelocity(
-    snidPlayer,
-    {
-        x:mouse.position.x - snidPlayer.position.x,
-        y:mouse.position.y - snidPlayer.position.y
-    }
-);
-
-        Body.setPosition(
-    snidPlayer,
-    {
-        x:mouse.position.x,
-        y:mouse.position.y
-    }
-);
-
-
-
-    }
 );
 
 
@@ -2294,18 +2275,6 @@ function startSnidCountdown(){
     false
 );
 
-Body.setVelocity(
-    snidBall,
-    {
-        x:0,
-        y:-2
-    }
-);
-
-Body.setAngularVelocity(
-    snidBall,
-    0
-);
 
 
 },500);
@@ -2358,18 +2327,10 @@ function startSnidGame(){
 
 
 
-    Matter.Events.on(
+   snidUpdateEvent = function(){
 
-        engine,
-
-        "beforeUpdate",
-
-        ()=>{
-
-
-
-            if(!snidMode)
-            return;
+    if(!snidMode)
+    return;
 
 
 
@@ -2418,10 +2379,13 @@ if(
 
 
 
-        }
+      };
 
-    );
-
+Matter.Events.on(
+    engine,
+    "beforeUpdate",
+    snidUpdateEvent
+);
 
 }
 
@@ -2431,6 +2395,7 @@ function endSnid(){
     if(!snidMode)
     return;
 
+    mouseConstraint.constraint.stiffness = .18;
 
     snidMode=false;
 
