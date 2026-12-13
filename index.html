@@ -889,8 +889,11 @@ const engine =
 Engine.create();
 
 
+let physicsFPS = 240;
+let gravityMultiplier = 4;
 
-engine.gravity.y=1;
+
+engine.gravity.y = gravityMultiplier;
 
 
 
@@ -936,12 +939,12 @@ function gameLoop(time){
 
     accumulator += frameTime;
 
-    while(accumulator >= 1000 / 240){
+    while(accumulator >= 1000 / physicsFPS){
 
-        Engine.update(engine, 1000 / 240);
+    Engine.update(engine, 1000 / physicsFPS);
 
-        accumulator -= 1000 / 240;
-    }
+    accumulator -= 1000 / physicsFPS;
+}
 
     requestAnimationFrame(gameLoop);
 }
@@ -979,8 +982,7 @@ let snidCountdownInterval=null;
 
 let snidBorderElement=null;
 
-let oldGravityY = 1;
-let oldGravityScale = 0.001;
+let oldGravityY = gravityMultiplier;
 
 
 
@@ -1459,7 +1461,7 @@ document
 
 
 engine.gravity.y=
-Number(this.value) * 4;
+Number(this.value) * gravityMultiplier;
 
 
 };
@@ -1542,7 +1544,7 @@ document
 clearObjects();
 
 
-engine.gravity.y=1;
+engine.gravity.y=gravityMultiplier;
 
 
 document
@@ -1629,12 +1631,6 @@ Matter.Events.on(engine,"beforeUpdate",()=>{
     mouse.position.x = mouse.absolute.x;
     mouse.position.y = mouse.absolute.y;
 
-    if(mouseConstraint.body){
-        Body.setVelocity(mouseConstraint.body,{
-            x: mouseConstraint.body.velocity.x * 0.9,
-            y: mouseConstraint.body.velocity.y * 0.9
-        });
-    }
 
 });
 
@@ -2134,11 +2130,9 @@ function activateSnid(showMessage=true){
 
       // FORCE DEFAULT GRAVITY FOR SNID
     oldGravityY = engine.gravity.y;
-oldGravityScale = engine.gravity.scale;
 
-engine.gravity.y = 4;
+engine.gravity.y = gravityMultiplier;
 engine.gravity.x = 0;
-engine.gravity.scale = 0.001;
 
     clearObjects();
 
@@ -2621,7 +2615,6 @@ Body.setVelocity(snidBall,{x:0,y:0});
     document.getElementById("secretButton").style.display="block";
 
     engine.gravity.y = oldGravityY;
-engine.gravity.scale = oldGravityScale;
 }
     
 // ---------- STARTUP ----------
