@@ -1583,8 +1583,8 @@ mouse:mouse,
 
 constraint:{
 
-stiffness:.4,
-damping:.4,
+stiffness:.9,
+damping:.2,
 
 pointA:{
 x:0,
@@ -1612,26 +1612,32 @@ Matter.Events.on(engine,"beforeUpdate",()=>{
 
 
 // Always grab objects from their center
-Matter.Events.on(mouseConstraint, "startdrag", function(event){
+
+   Matter.Events.on(mouseConstraint, "startdrag", function(event){
 
     let body = event.body;
 
-    // Move body center to mouse
+
+    // move object center directly onto mouse
     Body.setPosition(body,{
         x: mouse.position.x,
         y: mouse.position.y
     });
 
-    // Reset the mouse constraint anchor point
-    mouseConstraint.constraint.pointA.x = mouse.position.x;
-    mouseConstraint.constraint.pointA.y = mouse.position.y;
 
+    // remove the offset from where clicked
     mouseConstraint.constraint.pointB.x = 0;
     mouseConstraint.constraint.pointB.y = 0;
 
-    // Stop any sudden spin/jump
-    Body.setVelocity(body,{x:0,y:0});
+
+    // remove momentum
+    Body.setVelocity(body,{
+        x:0,
+        y:0
+    });
+
     Body.setAngularVelocity(body,0);
+
 
 });
 
