@@ -2498,6 +2498,18 @@ document.body.appendChild(result);
 
 document.getElementById("backButton").onclick=function(){
 
+    let border = document.getElementById("snidBorder");
+
+    if(border){
+        border.remove();
+    }
+
+    let countdown = document.getElementById("snidCountdown");
+
+    if(countdown){
+        countdown.remove();
+    }
+
     exitSnid();
 
 };
