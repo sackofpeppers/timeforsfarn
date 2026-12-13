@@ -601,10 +601,23 @@ opacity:.65;
 
 #snidResult h1{
 
-    color:#ef4444;
-
     margin-top:0;
 
+}
+
+
+#snidResult h1.good{
+    color:#22c55e;
+}
+
+
+#snidResult h1.great{
+    color:#facc15;
+}
+
+
+#snidResult h1.failed{
+    color:#ef4444;
 }
 
 
@@ -616,6 +629,9 @@ opacity:.65;
 
 }
 
+#snidResult h1.unlock{
+    color:#d946ef;
+}    
 
 #snidResult button{
 
@@ -2509,20 +2525,23 @@ function endSnid(){
     );
 
 
+    
+   let title = "SNID FAILED";
+let titleClass = "failed";
 
-    let title = "SNID FAILED";
 
+if(Number(time) >= 30){
 
-    if(Number(time) >= 30){
+    title = "GREAT!";
+    titleClass = "great";
 
-        title = "GREAT!";
+}
+else if(Number(time) >= 10){
 
-    }
-    else if(Number(time) >= 10){
+    title = "GOOD JOB!";
+    titleClass = "good";
 
-        title = "GOOD JOB!";
-
-    }
+}
 
 
 
@@ -2535,7 +2554,7 @@ function endSnid(){
 
     <div id="snidResultBox">
 
-    <h1>
+    <h1 class="${titleClass}">
     ${title}
     </h1>
 
@@ -2578,10 +2597,10 @@ document.getElementById("snidContinueButton").onclick=function(){
 
         <div id="snidResultBox">
 
-        <h1>
+        <h1 class="unlock">
         NEW THING UNLOCKED!
         </h1>
-
+        
 
         <p>
         You unlocked a secret reward.
