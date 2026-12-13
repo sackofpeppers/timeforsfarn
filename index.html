@@ -959,6 +959,8 @@ let snidTimerElement=null;
 
 let snidUpdateEvent=null;
 
+let snidCountdownInterval=null;
+
 let snidBorderElement=null;
 
 
@@ -2243,7 +2245,7 @@ function startSnidCountdown(){
 
 
 
-    let interval=setInterval(()=>{
+    snidCountdownInterval=setInterval(()=>{
 
 
         if(count>0){
@@ -2287,7 +2289,7 @@ function startSnidCountdown(){
         else{
 
 
-            clearInterval(interval);
+            clearInterval(snidCountdownInterval);
 
 
         }
@@ -2499,6 +2501,17 @@ function exitSnid(){
 
     snidMode=false;
 
+    if(snidCountdownInterval){
+        clearInterval(snidCountdownInterval);
+        snidCountdownInterval=null;
+    }
+
+
+    if(snidCountdownElement){
+        snidCountdownElement.remove();
+        snidCountdownElement=null;
+    }
+    
     if(snidTimerElement)
         snidTimerElement.remove();
     Body.setPosition(
