@@ -2107,7 +2107,11 @@ function activateSnid(){
 
     snidMode=true;
 
+snidBorderElement = document.createElement("div");
 
+snidBorderElement.id = "snidBorder";
+
+document.body.appendChild(snidBorderElement);
 
 showSnidMessage();
 
@@ -2392,12 +2396,8 @@ Matter.Events.on(
 function endSnid(){
 
 
-    if(!snidMode)
-    return;
-
-    mouseConstraint.constraint.stiffness = .18;
-
-    snidMode=false;
+   if(!snidMode)
+return;
 
 
 
@@ -2434,26 +2434,21 @@ function endSnid(){
 
 
 
-    Composite.remove(
-
-        engine.world,
-
-        [
-            snidPlayer,
-            snidBall
-        ]
-
-    );
-
 
 
     if(snidTimerElement)
     snidTimerElement.remove();
+    
+    Composite.remove(
+    engine.world,
+    [
+        snidPlayer,
+        snidBall
+    ]
+);
 
 
 
-    if(snidBorderElement)
-    snidBorderElement.remove();
 
 
 
@@ -2481,7 +2476,7 @@ Best: ${snidBestTime.toFixed(2)} seconds
 </p>
 
 
-<button onclick="document.getElementById('snidResult').remove()">
+<button onclick="document.getElementById('snidResult').remove(); activateSnid();">
 Continue
 </button>
 
@@ -2495,8 +2490,50 @@ document.body.appendChild(result);
 
 
 
-    document.getElementById("backButton").style.display="none";
+}
 
+document.getElementById("backButton").onclick=function(){
+
+    exitSnid();
+
+};
+
+function exitSnid(){
+
+    snidMode=false;
+
+    if(snidTimerElement)
+        snidTimerElement.remove();
+    Body.setPosition(
+    snidPlayer,
+    {
+        x: window.innerWidth/2,
+        y: window.innerHeight/2
+    }
+);
+
+Body.setPosition(
+    snidBall,
+    {
+        x: window.innerWidth/2,
+        y: window.innerHeight/2 - 150
+    }
+);
+
+Body.setVelocity(snidPlayer,{x:0,y:0});
+Body.setVelocity(snidBall,{x:0,y:0});
+
+    if(snidBorderElement)
+        snidBorderElement.remove();
+
+    if(snidPlayer)
+        Composite.remove(engine.world, snidPlayer);
+
+    if(snidBall)
+        Composite.remove(engine.world, snidBall);
+
+
+    document.getElementById("backButton").style.display="none";
 
     document.getElementById("menuButton").style.display="block";
 
@@ -2504,14 +2541,7 @@ document.body.appendChild(result);
 
     document.getElementById("secretButton").style.display="block";
 
-
 }
-
-document.getElementById("backButton").onclick=function(){
-
-    endSnid();
-
-};
     
 // ---------- STARTUP ----------
 
