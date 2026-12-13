@@ -2085,43 +2085,39 @@ function showSnidMessage(){
     msg.style.fontWeight="bold";
     msg.style.color="white";
     msg.style.zIndex="300";
+
     msg.innerHTML="SNID MODE ACTIVATED";
 
     document.body.appendChild(msg);
-
 
     setTimeout(()=>{
         msg.remove();
     },1500);
 
 }
-function activateSnid(){
-
+function activateSnid(showMessage=true){
 
     closeKeypad();
 
-
     clearObjects();
-
 
     snidMode=true;
 
-snidBorderElement = document.createElement("div");
+    snidBorderElement = document.createElement("div");
 
-snidBorderElement.id = "snidBorder";
+    snidBorderElement.id = "snidBorder";
 
-document.body.appendChild(snidBorderElement);
+    document.body.appendChild(snidBorderElement);
 
-if(showMessage){
-    showSnidMessage();
-}
+
+    if(showMessage){
+        showSnidMessage();
+    }
+
 
     document.getElementById("menuButton").style.display="none";
-
     document.getElementById("resetButton").style.display="none";
-
     document.getElementById("secretButton").style.display="none";
-
     document.getElementById("backButton").style.display="block";
 
 
