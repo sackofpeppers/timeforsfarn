@@ -2096,7 +2096,7 @@ function showSnidMessage(){
     },1500);
 
 }
-function activateSnid(){
+function activateSnid(showMessage=true){
 
 
     closeKeypad();
@@ -2107,13 +2107,25 @@ function activateSnid(){
 
     snidMode=true;
 
-snidBorderElement = document.createElement("div");
+    snidBorderElement = document.createElement("div");
 
-snidBorderElement.id = "snidBorder";
+    snidBorderElement.id = "snidBorder";
 
-document.body.appendChild(snidBorderElement);
+    document.body.appendChild(snidBorderElement);
 
-showSnidMessage();
+
+   if(showMessage){
+
+    showSnidMessage();
+
+    setTimeout(()=>{
+        startSnidCountdown();
+    },1500);
+
+}else{
+
+
+}
 
     document.getElementById("menuButton").style.display="none";
 
@@ -2476,7 +2488,7 @@ Best: ${snidBestTime.toFixed(2)} seconds
 </p>
 
 
-<button onclick="document.getElementById('snidResult').remove(); activateSnid();">
+<button onclick="document.getElementById('snidResult').remove(); activateSnid(false);">
 Continue
 </button>
 
