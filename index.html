@@ -2538,8 +2538,14 @@ Body.setPosition(
 Body.setVelocity(snidPlayer,{x:0,y:0});
 Body.setVelocity(snidBall,{x:0,y:0});
 
-    if(snidBorderElement)
-        snidBorderElement.remove();
+    if(snidBorderElement){
+    snidBorderElement.remove();
+    snidBorderElement = null;
+}
+    if(snidCountdownElement){
+    snidCountdownElement.remove();
+    snidCountdownElement = null;
+}
 
     if(snidPlayer)
         Composite.remove(engine.world, snidPlayer);
